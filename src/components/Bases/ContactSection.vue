@@ -26,7 +26,7 @@
               <i class="bi bi-telephone"></i>
               <div>
                 <span class="info-label">Phone</span>
-                <span class="info-value">+855 967434131</span>
+                <span class="info-value">+855 96 743 4131</span>
               </div>
             </a>
             <div class="info-item">

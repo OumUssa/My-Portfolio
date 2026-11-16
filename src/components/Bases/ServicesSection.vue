@@ -62,7 +62,7 @@ const services = [
 <style scoped>
 .services {
   padding: 6rem 2rem;
-  background: #f8fafc;
+  background: transparent;
 }
 
 .container {
@@ -80,63 +80,69 @@ const services = [
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
-  color: #6366f1;
+  color: #4A663B;
 }
 
 .section-title {
   font-size: 2.2rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #1E1B18;
   margin-top: 0.35rem;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #f1f5f9;
-  border-radius: 12px;
-  padding: 1.75rem;
-  transition: all 0.25s ease;
+  background: #EDEAE4;
+  border: 1px solid rgba(30, 27, 24, 0.09);
+  border-radius: 20px;
+  padding: 2rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px rgba(30, 27, 24, 0.06);
 }
 
 .card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.1);
-  border-color: #c7d2fe;
+  transform: translateY(-7px);
+  box-shadow: 0 18px 44px rgba(74, 102, 59, 0.14);
+  border-color: rgba(74, 102, 59, 0.28);
 }
 
 .card-icon {
-  width: 44px;
-  height: 44px;
-  background: rgba(99, 102, 241, 0.08);
-  border-radius: 10px;
+  width: 50px;
+  height: 50px;
+  background: rgba(74, 102, 59, 0.1);
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1rem;
+  margin-bottom: 1.2rem;
+  transition: background 0.3s ease;
+}
+
+.card:hover .card-icon {
+  background: rgba(74, 102, 59, 0.18);
 }
 
 .card-icon i {
-  font-size: 1.15rem;
-  color: #6366f1;
+  font-size: 1.3rem;
+  color: #4A663B;
 }
 
 .card h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1E1B18;
+  margin-bottom: 0.6rem;
 }
 
 .card p {
-  font-size: 0.85rem;
-  color: #64748b;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  color: #594D42;
+  line-height: 1.65;
   margin: 0;
 }
 

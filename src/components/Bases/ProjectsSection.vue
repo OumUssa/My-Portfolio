@@ -416,48 +416,51 @@ onMounted(loadProjects);
 
 .filter-btn {
   padding: 0.45rem 1.1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  background: transparent;
-  color: #64748b;
+  border: 1px solid var(--border-ink, #1E1B18);
+  border-radius: 4px;
+  background: var(--card-surface, #EDEAE4);
+  color: var(--primary-ink, #1E1B18);
   font-size: 0.82rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
+  box-shadow: none;
   transition: all 0.2s ease;
 }
 
 .filter-btn:hover {
-  border-color: #c7d2fe;
-  color: #6366f1;
+  border-color: var(--border-ink, #1E1B18);
+  background: var(--primary-ink, #1E1B18);
+  color: var(--card-surface, #EDEAE4);
 }
 
 .filter-btn.active {
-  background: #6366f1;
-  color: #fff;
-  border-color: transparent;
+  background: var(--primary-accent, #4A663B);
+  color: var(--primary-accent-text, #EDEAE4);
+  border-color: var(--border-ink, #1E1B18);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .card {
-  border: 1px solid #f1f5f9;
-  border-radius: 12px;
+  border: 1px solid var(--border-ink, #1E1B18);
+  border-radius: 6px;
   overflow: hidden;
-  background: #fff;
-  transition: all 0.25s ease;
+  background: var(--card-surface, #EDEAE4);
+  transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
   height: 100%;
+  box-shadow: none;
 }
 
 .card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 16px 40px rgba(99, 102, 241, 0.12);
-  border-color: #c7d2fe;
+  transform: translateY(-2px);
+  box-shadow: 2px 2px 0px var(--border-ink, #1E1B18);
+  border-color: var(--border-ink, #1E1B18);
 }
 
 .card-thumb {
@@ -552,18 +555,20 @@ onMounted(loadProjects);
   align-items: center;
   gap: 0.4rem;
   padding: 0.5rem 1rem;
-  background: rgba(99, 102, 241, 0.08);
-  color: #6366f1;
+  background: var(--card-surface, #EDEAE4);
+  color: var(--primary-accent, #4A663B);
   font-size: 0.8rem;
   font-weight: 600;
-  border-radius: 6px;
+  border-radius: 4px;
   text-decoration: none;
   transition: all 0.2s ease;
-  border: 1px solid rgba(99, 102, 241, 0.15);
+  border: 1px solid var(--border-ink, #1E1B18);
 }
 
 .card-btn:hover {
-  background: rgba(99, 102, 241, 0.15);
+  background: var(--primary-accent, #4A663B);
+  color: var(--primary-accent-text, #EDEAE4);
+  border-color: var(--border-ink, #1E1B18);
   transform: translateY(-1px);
 }
 

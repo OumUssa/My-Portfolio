@@ -1,8 +1,15 @@
 <template>
   <nav class="navbar" :class="{ scrolled: isScrolled }">
     <div class="navbar-inner w-100">
-      <a href="/" class="logo " @click.prevent="onNavClick('home')">
-        Oum<span class="logo-accent">.</span>
+      <a href="/" class="logo d-inline-flex align-items-center gap-2" @click.prevent="onNavClick('home')">
+        <!-- [CUSTOM_LOGO_SVG] Minimalist SVG Logo Mark -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="22" height="22" rx="4" fill="#EDEAE4" stroke="#1E1B18" stroke-width="1.5"/>
+          <path d="M6 12H18M12 6V18" stroke="#1E1B18" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="3.5" fill="#4A663B"/>
+          <circle cx="17" cy="7" r="1.75" fill="#B55D45"/>
+        </svg>
+        <span>Oum<span class="logo-accent">.</span></span>
       </a>
 
       <ul class="nav-links" :class="{ open: menuOpen }">
@@ -56,7 +63,7 @@ const isScrolled = ref(false);
 const activeSection = ref("home");
 let pendingSection = null;
 
-const sectionIds = ["home", "projects", "services", "contact"];
+const sectionIds = ["home", "projects", "tech-stack", "services", "contact"];
 
 const updateActiveFromScroll = () => {
   if (pendingSection) return;

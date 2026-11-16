@@ -8,9 +8,6 @@
       <span class="about-tag">About Me</span>
       <h1 class="about-heading">Know Me <span class="accent">Better</span></h1>
       <p class="about-sub">A quick overview of who I am and what I do.</p>
-      <div class="lottie-wrapper">
-        <div ref="lottieContainer" class="lottie-animation"></div>
-      </div>
     </div>
   </section>
 
@@ -27,12 +24,16 @@
         </div>
         <div class="profile-info">
           <h2>Hi, I'm <span class="accent">Oum Ussa</span></h2>
-          <p class="role">Back-End Developer</p>
+          <p class="role">Junior Backend Developer</p>
           <p class="bio">
-            I am a driven IT Engineering student, an MPTC Scholarship recipient at ANT, and a web developer with a strong focus on building secure, scalable backend architectures. I approach software engineering with careful reasoning, believing that the best digital solutions come from deeply understanding the 'why' behind a problem before writing code.
+            Back-end Developer &amp; Year 4 ITE student at RUPP. Passionate about solid system architecture,
+            clean maintenance, and effective problem-solving. Always eager to build reliable software and
+            collaborate with great teams.
           </p>
           <p class="bio">
-            While I specialize in robust server-side logic and database design, I care deeply about the final user experience. I thrive in collaborative team environments, bringing strong situational awareness and clear communication to deliver highly refined, clean digital environments.
+            I specialize in building REST &amp; GraphQL microservices, designing hybrid databases (PostgreSQL &amp; MongoDB),
+            and implementing secure auth flows with OAuth and RBAC. I bring strong situational awareness and clear
+            communication to every collaborative project.
           </p>
           
           <div class="cv-action mt-2 mb-4">
@@ -74,6 +75,7 @@
               <div class="timeline-dot"></div>
               <div class="timeline-content">
                 <h4>{{ exp.title }}</h4>
+                <span v-if="exp.date" class="timeline-date">{{ exp.date }}</span>
                 <p class="timeline-desc">{{ exp.desc }}</p>
               </div>
             </div>
@@ -154,94 +156,65 @@ onMounted(() => {
 
 const personalInfo = [
   { icon: "bi bi-person", label: "Name", value: "Oum Ussa" },
+  { icon: "bi bi-telephone", label: "Phone", value: "+855 96 743 4131" },
   { icon: "bi bi-envelope", label: "Email", value: "oumussa719@gmail.com" },
-  { icon: "bi bi-geo-alt", label: "Location", value: "Por Sen Chey, Phnom Penh " },
-  { icon: "bi bi-calendar3", label: "Experience", value: "1+ Years" },
+  { icon: "bi bi-geo-alt", label: "Location", value: "Por Sen Chey, Phnom Penh" },
+  { icon: "bi bi-mortarboard", label: "University", value: "RUPP — ITE Year 4 (Expected 2027)" },
+  { icon: "bi bi-translate", label: "Languages", value: "Khmer (Native) · English (Technical)" },
 ];
 
 const skills = [
-  {
-    name: "HTML5",
-    icon: "bi bi-filetype-html",
-    level: "95%",
-    color: "#e34f26",
-  },
-  { name: "CSS3", icon: "bi bi-filetype-css", level: "90%", color: "#1572b6" },
-  {
-    name: "JavaScript",
-    icon: "bi bi-filetype-js",
-    level: "85%",
-    color: "#f7df1e",
-  },
-  { name: "Vue.js", icon: "bi bi-braces", level: "80%", color: "#42b883" },
-  {
-    name: "React.js",
-    icon: "bi bi-filetype-jsx",
-    level: "60%",
-    color: "#61dafb",
-  },
-  { name: "Node.js", icon: "bi bi-hdd-stack", level: "75%", color: "#5fa04e" },
+  { name: "Node.js", icon: "bi bi-hdd-stack", level: "90%", color: "#5fa04e" },
   { name: "Express.js", icon: "bi bi-server", level: "90%", color: "#333333" },
-  { name: "PHP", icon: "bi bi-filetype-php", level: "55%", color: "#777bb4" },
-  { name: "Laravel", icon: "bi bi-box", level: "50%", color: "#ff2d20" },
-  { name: "MySQL", icon: "bi bi-database", level: "65%", color: "#4479a1" },
-  {
-    name: "API / Fetch",
-    icon: "bi bi-cloud-arrow-down",
-    level: "75%",
-    color: "#10b981",
-  },
-  {
-    name: "Bootstrap",
-    icon: "bi bi-bootstrap",
-    level: "85%",
-    color: "#7952b3",
-  },
-  {
-    name: "Tailwind CSS",
-    icon: "bi bi-palette",
-    level: "70%",
-    color: "#06b6d4",
-  },
-  { name: "Git & GitHub", icon: "bi bi-github", level: "85%", color: "#f05032" },
-  { name: "Contabo / VPS", icon: "bi bi-hdd-network", level: "70%", color: "#003b5c" },
-  { name: "aaPanel", icon: "bi bi-server", level: "75%", color: "#20a53a" },
-  { name: "Postman", icon: "bi bi-send", level: "80%", color: "#ff6c37" }
+  { name: "Nest.js", icon: "bi bi-box", level: "70%", color: "#e0234e" },
+  { name: "JavaScript", icon: "bi bi-filetype-js", level: "85%", color: "#f7df1e" },
+  { name: "RESTful API", icon: "bi bi-cloud-arrow-down", level: "90%", color: "#10b981" },
+  { name: "Vue 3", icon: "bi bi-braces", level: "80%", color: "#42b883" },
+  { name: "React", icon: "bi bi-filetype-jsx", level: "65%", color: "#61dafb" },
+  { name: "Bootstrap", icon: "bi bi-bootstrap", level: "85%", color: "#7952b3" },
+  { name: "Tailwind CSS", icon: "bi bi-palette", level: "75%", color: "#06b6d4" },
+  { name: "MySQL", icon: "bi bi-database", level: "80%", color: "#4479a1" },
+  { name: "PostgreSQL", icon: "bi bi-database-fill", level: "75%", color: "#336791" },
+  { name: "MongoDB", icon: "bi bi-database-fill-gear", level: "70%", color: "#47a248" },
+  { name: "GitHub", icon: "bi bi-github", level: "85%", color: "#f05032" },
+  { name: "Docker", icon: "bi bi-boxes", level: "65%", color: "#2496ed" },
+  { name: "Postman", icon: "bi bi-send", level: "85%", color: "#ff6c37" },
+  { name: "Laravel", icon: "bi bi-box-seam", level: "60%", color: "#ff2d20" },
 ];
 
 const experience = [
   {
-    title: "Clinic & Pet Management System",
-    desc: "Developed a full-stack platform featuring an automated appointment booking system with Node.js/Express.js/Laravel and MySQL."
+    title: "Internship Backend Developer | AutoFik",
+    date: "2026 – Present",
+    desc: "Built REST and GraphQL microservices using Node.js & Express, architected normalized schemas in PostgreSQL and flexible document collections in MongoDB, and implemented OAuth/SSO with role-based access control (RBAC)."
   },
   {
-    title: "WorkSync with Dashboard",
-    desc: "Engineered a secure web application focused on workflow management and efficient RESTful API integration."
+    title: "Full-Stack Web Development Trainee | ANT Training Center",
+    date: "June 2025 – July 2026",
+    desc: "700-Hour MPTC & CBRD Fund Sponsored program. Developed web applications with Node.js, Express.js, and Vue.js; implemented JWT authentication, RESTful API design, and MVC architecture. Applied Agile/SDLC workflows and Git version control."
   },
   {
     title: "Personal Portfolio Dashboard",
-    desc: "Designed and developed a minimalist, high-end developer portfolio and dashboard using Vue.js / Node.js / Express.js and modern responsive UI architectures."
+    date: "2025",
+    desc: "Designed and developed a full-stack developer portfolio and admin dashboard using Vue.js, Node.js, and Express.js with modern responsive UI architecture."
   },
-  {
-    title: "e-examCam",
-    desc: "Designed clean, responsive, and intuitive web interfaces using HTML/CSS/Bootstrap and JavaScript."
-  },
-  {
-    title: "Deployment & Tools",
-    desc: "Hosted and deployed projects on Linux VPS (Contabo) using aaPanel; utilized Git/GitHub for strict version control."
-  }
 ];
 
 const education = [
   {
     title: "Royal University of Phnom Penh (RUPP)",
-    date: "2023 - Present",
-    desc: "Bachelor of Information Technology Engineering (ITE)"
+    date: "2023 – Present",
+    desc: "Bachelor of Engineering in Information Technology (ITE) — Year 4 (Expected 2027)"
   },
   {
-    title: "ANT Training",
-    date: "Scholarship",
-    desc: "MPTC Full Stack Development Scholarship recipient."
+    title: "ANT Technology Training Center",
+    date: "June 2025 – July 2026",
+    desc: "Full-Stack Web Development — 700-Hour Program (MPTC & CBRD Fund Sponsored)"
+  },
+  {
+    title: "Prey Pom High School",
+    date: "2020 – 2023",
+    desc: "High School Diploma (Grade 12)"
   }
 ];
 </script>
@@ -255,10 +228,9 @@ const education = [
   overflow: hidden;
   background: linear-gradient(
     160deg,
-    #f8fafc 0%,
-    #eef2ff 40%,
-    #f0f9ff 70%,
-    #faf5ff 100%
+    #F4F2EE 0%,
+    #EDEAE4 50%,
+    #F4F2EE 100%
   );
 }
 
@@ -279,7 +251,7 @@ const education = [
 .blob-1 {
   width: 400px;
   height: 400px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.2), transparent 70%);
+  background: radial-gradient(circle, rgba(74, 102, 59, 0.15), transparent 70%);
   top: -15%;
   right: -5%;
 }
@@ -289,7 +261,7 @@ const education = [
   height: 350px;
   background: radial-gradient(
     circle,
-    rgba(139, 92, 246, 0.15),
+    rgba(181, 93, 69, 0.12),
     transparent 70%
   );
   bottom: -10%;
@@ -307,7 +279,7 @@ const education = [
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 3px;
-  color: #6366f1;
+  color: #4A663B;
   margin-bottom: 0.75rem;
 }
 
@@ -320,7 +292,7 @@ const education = [
 }
 
 .accent {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #4A663B, #B55D45);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -328,7 +300,7 @@ const education = [
 
 .about-sub {
   font-size: 0.95rem;
-  color: #64748b;
+  color: #594D42;
   max-width: 440px;
   margin: 0 auto;
   line-height: 1.7;
@@ -349,7 +321,7 @@ const education = [
 /* ── Profile Card ── */
 .profile {
   padding: 0 2rem 5rem;
-  background: #f8fafc;
+  background: #F4F2EE;
   margin-top: -4rem;
   position: relative;
   z-index: 2;
@@ -420,7 +392,7 @@ const education = [
 .role {
   display: inline-block;
   font-size: 0.8rem;
-  color: #6366f1;
+  color: #4A663B;
   font-weight: 600;
   background: rgba(99, 102, 241, 0.06);
   padding: 0.25rem 0.75rem;
@@ -429,7 +401,7 @@ const education = [
 }
 
 .bio {
-  color: #64748b;
+  color: #594D42;
   line-height: 1.75;
   margin-bottom: 0.6rem;
   font-size: 0.9rem;
@@ -452,7 +424,7 @@ const education = [
 }
 
 .info-item:hover {
-  background: #f8fafc;
+  background: #F4F2EE;
 }
 
 .info-icon {
@@ -468,7 +440,7 @@ const education = [
 
 .info-icon i {
   font-size: 1rem;
-  color: #6366f1;
+  color: #4A663B;
 }
 
 .info-label {
@@ -503,7 +475,7 @@ const education = [
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
-  color: #6366f1;
+  color: #4A663B;
 }
 
 .section-title {
@@ -520,7 +492,7 @@ const education = [
 }
 
 .skill-item {
-  background: #f8fafc;
+  background: #F4F2EE;
   padding: 1.1rem 1.3rem;
   border-radius: 12px;
   display: flex;
@@ -573,7 +545,7 @@ const education = [
 .skill-pct {
   font-size: 0.72rem;
   font-weight: 700;
-  color: #6366f1;
+  color: #4A663B;
 }
 
 .skill-bar {
@@ -600,7 +572,7 @@ const education = [
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   background: rgba(99, 102, 241, 0.08);
-  color: #6366f1;
+  color: #4A663B;
   font-size: 0.85rem;
   font-weight: 600;
   border-radius: 8px;
@@ -617,7 +589,7 @@ const education = [
 /* ── Timeline Section ── */
 .timeline-section {
   padding: 5rem 2rem;
-  background: #f8fafc;
+  background: #F4F2EE;
 }
 
 .timeline-grid {
@@ -645,7 +617,7 @@ const education = [
 }
 
 .timeline-title i {
-  color: #6366f1;
+  color: #4A663B;
 }
 
 .timeline-wrap {
@@ -684,7 +656,7 @@ const education = [
   display: inline-block;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6366f1;
+  color: #4A663B;
   background: rgba(99, 102, 241, 0.1);
   padding: 0.2rem 0.6rem;
   border-radius: 4px;
@@ -693,7 +665,7 @@ const education = [
 
 .timeline-desc {
   font-size: 0.85rem;
-  color: #64748b;
+  color: #594D42;
   line-height: 1.6;
   margin: 0;
 }
