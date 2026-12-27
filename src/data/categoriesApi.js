@@ -1,17 +1,7 @@
-const API_BASE_URL = "https://api-portfolio-back-end.onrender.com";
+import { API_BASE_URL, CATEGORIES_PATH, fetchCollection } from "./portfolioApi";
 
 export async function fetchCategories() {
-  const response = await fetch(`${API_BASE_URL}/api/auth/categories`);
-
-  if (!response.ok) {
-    throw new Error(`Failed to load categories (${response.status})`);
-  }
-
-  const payload = await response.json();
-
-  if (!payload?.result || !Array.isArray(payload?.data)) {
-    return [];
-  }
+  const { payload } = await fetchCollection(CATEGORIES_PATH);
 
   return payload.data.map((category) => ({
     id: category.id,

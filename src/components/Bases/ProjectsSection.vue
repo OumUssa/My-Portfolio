@@ -1,614 +1,314 @@
+<script setup>
+import { computed, onMounted, onUnmounted } from "vue";
+import { storeToRefs } from "pinia";
+import { useProjectsStore } from "@/stores/projects";
+import { t } from "@/data/language";
+import { cardTags } from "@/data/projectPresentation";
+import AppSelect from "@/components/layouts/AppSelect.vue";
+
+const store = useProjectsStore();
+const { projects, loading, failed, search, filter, layout, results, technologies } = storeToRefs(store);
+const filterOptions = computed(() => [
+  { value: "", label: t("All technologies", "បច្ចេកវិទ្យាទាំងអស់") },
+  ...technologies.value.map(tag => ({ value: tag, label: tag })),
+]);
+
+const cards = computed(() => results.value.map(item => ({
+  ...item,
+  image: item.preview || item.image,
+  ...cardTags(item.tags, filter.value),
+})));
+
+// Only request full-size API thumbnails when their own row is close to the viewport.
+const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    observer.unobserve(target);
+    target.src = target.dataset.src;
+  }
+}, { rootMargin: "140px 0px" });
+const vPreview = {
+  mounted(el) {
+    if (observer) observer.observe(el);
+    else el.src = el.dataset.src;
+  },
+  unmounted(el) { observer?.unobserve(el); },
+};
+onMounted(() => store.load());
+onUnmounted(() => observer?.disconnect());
+</script>
+
 <template>
-  <section id="projects" class="projects">
+  <section id="projects" class="block-section">
     <div class="container">
       <div class="section-head" v-reveal>
-        <span class="section-tag">My Work</span>
-        <h2 class="section-title">Recent Projects</h2>
-      </div>
-
-      <div v-if="error && !loading" class="error-state">
-        <i class="bi bi-exclamation-circle"></i>
-        <p>{{ error }}</p>
-        <button type="button" class="retry-btn" @click="loadProjects">
-          <i class="bi bi-arrow-clockwise"></i> Try again
-        </button>
-      </div>
-
-      <div v-if="!loading && !error" class="controls-bar" v-reveal>
-        <div class="filter-bar">
-          <button
-            v-for="tab in tabs"
-            :key="tab"
-            class="filter-btn"
-            :class="{ active: activeTab === tab }"
-            @click="activeTab = tab">
-            {{ tab }}
-          </button>
+        <div class="heading">
+          <span class="section-tag">{{ t("My work", "ស្នាដៃរបស់ខ្ញុំ") }}</span>
+          <h2 class="section-title">{{ t("Featured projects", "គម្រោងលេចធ្លោ") }}</h2>
         </div>
-
-        <div class="search-field">
-          <i class="bi bi-search"></i>
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Search projects..."
-            aria-label="Search projects" />
-          <button
-            v-if="searchQuery"
-            type="button"
-            class="search-clear"
-            aria-label="Clear search"
-            @click="searchQuery = ''">
-            <i class="bi bi-x"></i>
-          </button>
-        </div>
-      </div>
-
-      <div v-if="!error" class="grid">
-        <template v-if="loading">
-          <div v-for="n in 6" :key="`skeleton-${n}`" class="card skeleton-card">
-            <div class="card-thumb skeleton-block"></div>
-            <div class="card-body">
-              <div class="card-tags">
-                <span class="skeleton-block skeleton-tag"></span>
-                <span class="skeleton-block skeleton-tag"></span>
-              </div>
-              <div class="skeleton-block skeleton-line skeleton-title"></div>
-              <div class="skeleton-block skeleton-line"></div>
-              <div class="skeleton-block skeleton-line short"></div>
-              <div class="card-footer-action">
-                <span class="skeleton-block skeleton-btn"></span>
-              </div>
-            </div>
+        <template v-if="projects.length">
+          <div class="controls">
+            <label>
+              <i class="bi bi-search"></i>
+              <input v-model="search" type="search" :placeholder="t('Search projects', 'ស្វែងរកគម្រោង')" aria-label="Search projects">
+            </label>
+            <AppSelect v-model="filter" class="technology-picker" :options="filterOptions"
+              aria-label="Filter by technology" />
+          </div>
+          <div class="switch" :class="{ compact: layout === 'list' }" role="group" aria-label="Project layout">
+            <button v-for="mode in ['Grid', 'List']" :key="mode"
+              :title="mode + ' view'" :aria-label="mode + ' view'"
+              :aria-pressed="layout === mode.toLowerCase()" @click="layout = mode.toLowerCase()">
+              <i :class="'bi bi-' + mode.toLowerCase()"></i>
+            </button>
           </div>
         </template>
-
-        <transition-group v-else-if="filteredProjects.length" name="fade">
-          <div
-            v-for="(project, index) in filteredProjects"
-            :key="project.id"
-            class="card"
-            :style="{ transitionDelay: (index % 3) * 90 + 'ms' }">
-            <div
-              class="card-thumb"
-              :style="{
-                backgroundImage: project.image
-                  ? `url('${project.image}')`
-                  : `linear-gradient(135deg, ${project.color || '#e2e8f0'}, ${project.color || '#cbd5e1'})`,
-              }">
-              <div class="card-overlay">
-                <router-link :to="`/detail/${project.id}`" class="card-action">
-                  <i class="bi bi-eye"></i>
-                </router-link>
-                <a
-                  v-if="project.githubLink"
-                  :href="project.githubLink"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="card-action">
-                  <i class="bi bi-github"></i>
-                </a>
-              </div>
-            </div>
-            <div class="card-body">
-              <div class="card-tags">
-                <span v-for="tag in project.tags" :key="tag" class="tag">{{
-                  tag
-                }}</span>
-              </div>
-              <h3 class="card-title">{{ project.title }}</h3>
-              <p class="card-desc">{{ project.desc }}</p>
-              <div class="card-footer-action">
-                <router-link :to="`/detail/${project.id}`" class="card-btn">
-                  View Project <i class="bi bi-arrow-right"></i>
-                </router-link>
-              </div>
-            </div>
-          </div>
-        </transition-group>
-
-        <div v-else class="state-copy state-empty">
-          {{
-            searchQuery
-              ? `No projects match "${searchQuery}".`
-              : "No projects found."
-          }}
-        </div>
       </div>
+      <p v-if="loading" class="notice" role="status">{{ t("Loading more projects…", "កំពុងផ្ទុកគម្រោងបន្ថែម…") }}</p>
+      <p v-if="failed" class="notice" role="alert">
+        {{ t("Couldn’t refresh the gallery.", "មិនអាចធ្វើបច្ចុប្បន្នភាពគម្រោងបានទេ។") }}
+        <button class="reset" @click="store.load()">{{ t("Try again", "ព្យាយាមម្តងទៀត") }}</button>
+      </p>
+      <template v-if="projects.length">
+        <div v-if="search || filter" class="results" role="status">
+          <span v-if="results.length">{{ results.length }} / {{ projects.length }} {{ t("projects","គម្រោង") }}</span>
+          <span v-else>{{ t("No matching projects", "រកមិនឃើញគម្រោង") }}</span>
+          <button class="reset" @click="search = filter = ''"><i class="bi bi-x-lg"></i> {{ t("Clear filters", "សម្អាតតម្រង") }}</button>
+        </div>
+        <TransitionGroup tag="div" name="work" class="grid" :class="{ list: layout === 'list' }">
+          <article v-for="item in cards" :key="item.id" v-reveal>
+            <div class="preview" aria-hidden="true">
+              <img v-if="item.image" v-preview :key="item.image" decoding="async"
+                :data-src="item.image" alt="" @load="$event.target.classList.add('ready')" @error="$event.target.hidden = true">
+              <i class="bi bi-code-slash"></i>
+            </div>
+            <div class="copy">
+              <div class="project-state">{{ item.id === 'portfolio' ? t("In development", "កំពុងអភិវឌ្ឍ") : t("Published", "បានចេញផ្សាយ") }}</div>
+              <h3>
+                <RouterLink :to="{ name: 'detail', params: { id: item.id } }" class="project-name">
+                  {{ item.title }}
+                </RouterLink>
+              </h3>
+              <p v-if="item.summary">{{ item.summary }}</p>
+              <div v-if="item.tags.length" class="tags">
+                <span v-for="tag in item.visible" :key="tag" :class="{ matched: filter === tag }">{{ tag }}</span>
+                <span v-if="item.remaining.length" :title="item.remaining.join(', ')">
+                  +{{ item.remaining.length }}
+                </span>
+              </div>
+            </div>
+            <div class="links">
+              <span class="details" aria-hidden="true">{{ t("View details", "មើលព័ត៌មាន") }} <i class="bi bi-arrow-right"></i></span>
+              <a v-if="item.githubLink" :href="item.githubLink" target="_blank" rel="noopener noreferrer"
+                :aria-label="item.title + ' on GitHub'"><i class="bi bi-github"></i> GitHub</a>
+              <a v-if="item.openProject || item.liveLink" :href="item.openProject || item.liveLink"
+                target="_blank" rel="noopener noreferrer"
+                :aria-label="item.title + (item.openProject ? ' live site' : ' demo')">
+                {{ item.openProject ? t("Live site","ទស្សនា") : t("Demo","សាកល្បង") }} <i class="bi bi-arrow-up-right"></i>
+              </a>
+            </div>
+          </article>
+        </TransitionGroup>
+      </template>
     </div>
   </section>
 </template>
 
-<script setup>
-import { computed, onMounted, ref } from "vue";
-import { fetchProjects } from "@/data/projectsApi.js";
-
-const projects = ref([]);
-const loading = ref(true);
-const error = ref("");
-const activeTab = ref("All");
-const searchQuery = ref("");
-
-const tabs = computed(() => {
-  const categories = new Set();
-
-  projects.value.forEach((project) => {
-    project.categories.forEach((category) => categories.add(category));
-  });
-
-  return ["All", ...categories];
-});
-
-const filteredProjects = computed(() => {
-  let result = projects.value;
-
-  if (activeTab.value !== "All") {
-    result = result.filter((project) =>
-      project.categories.includes(activeTab.value),
-    );
-  }
-
-  const query = searchQuery.value.trim().toLowerCase();
-  if (query) {
-    result = result.filter(
-      (project) =>
-        project.title.toLowerCase().includes(query) ||
-        project.desc.toLowerCase().includes(query) ||
-        project.tags.some((tag) => tag.toLowerCase().includes(query)),
-    );
-  }
-
-  return result;
-});
-
-async function loadProjects() {
-  loading.value = true;
-  error.value = "";
-
-  try {
-    projects.value = await fetchProjects();
-  } catch (fetchError) {
-    error.value =
-      fetchError instanceof Error
-        ? fetchError.message
-        : "Failed to load projects.";
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(loadProjects);
-</script>
-
 <style scoped>
-.projects {
-  padding: 6rem 2rem;
-  background: #fff;
-}
-
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.section-head {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-
-.section-tag {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: #6366f1;
-}
-
-.section-title {
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin-top: 0.35rem;
-}
-
-.controls-bar {
+#projects { background: var(--wash); }
+.notice { margin-bottom: 24px; }
+.project-state { color: var(--blue); font: 500 .78rem var(--mono), "Noto Sans Khmer Variable"; margin-bottom: 8px; }
+.grid:not(.list) .preview img { width: 93%; height: 92%; }
+.switch button[aria-pressed="true"] i { color: #051611; }
+.section-head, .controls, .switch, .results, .links, .links a, .details, .tags {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 2.5rem;
-  flex-wrap: wrap;
 }
-
-.filter-bar {
-  display: flex;
-  justify-content: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.search-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 240px;
-}
-
-.search-field i.bi-search {
-  position: absolute;
-  left: 0.85rem;
-  font-size: 0.85rem;
-  color: #94a3b8;
-  pointer-events: none;
-}
-
-.search-field input {
+.section-head { position: relative; z-index: 1; align-items: end; gap: 12px; }
+.heading { margin-right: auto; }
+.controls { gap: 12px; }
+.controls label { position: relative; width: 204px; }
+.controls label i { position: absolute; top: 11px; left: 17px; color: var(--muted); pointer-events: none; }
+input {
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 14px 0 43px;
+  height: 46px;
   width: 100%;
-  padding: 0.5rem 2rem 0.5rem 2.1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 100px;
-  font-size: 0.82rem;
-  color: #1e293b;
-  background: #f8fafc;
-  outline: none;
-  transition: all 0.2s ease;
+  font-size: .92rem;
 }
-
-.search-field input::placeholder {
-  color: #94a3b8;
-}
-
-.search-field input:focus {
-  border-color: #6366f1;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
-}
-
-.search-clear {
-  position: absolute;
-  right: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.search-clear:hover {
-  background: #e2e8f0;
-  color: #475569;
-}
-
-.state-copy {
-  text-align: center;
-  color: #64748b;
-  margin-bottom: 2rem;
-}
-
-.skeleton-card {
-  pointer-events: none;
-}
-
-.skeleton-card:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: #f1f5f9;
-}
-
-.skeleton-block {
+input::placeholder { color: var(--muted); }
+input:hover { border-color: var(--blue); }
+.technology-picker { width: 190px; --picker-radius: 24px; }
+.technology-picker :deep(.as-menu) { left: auto; width: max(100%, 204px); }
+.switch {
   position: relative;
-  overflow: hidden;
-  background: #eef2f7;
-  border-radius: 4px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 24px;
 }
-
-.skeleton-block::after {
+.switch::before {
   content: "";
   position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.65),
-    transparent
-  );
-  animation: skeleton-shimmer 1.4s infinite;
-}
-
-@keyframes skeleton-shimmer {
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.skeleton-card .card-thumb {
-  border-radius: 0;
-}
-
-.skeleton-tag {
-  width: 56px;
-  height: 18px;
-  border-radius: 4px;
-}
-
-.skeleton-line {
-  height: 12px;
-  margin-bottom: 0.6rem;
-}
-
-.skeleton-title {
-  height: 18px;
-  width: 70%;
-  margin-bottom: 0.85rem;
-}
-
-.skeleton-line.short {
-  width: 55%;
-  margin-bottom: 0;
-}
-
-.skeleton-btn {
-  width: 130px;
-  height: 34px;
-  border-radius: 6px;
-  display: inline-block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-block::after {
-    animation: none;
-  }
-}
-
-.error-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 3rem 1rem;
-  text-align: center;
-  color: #b91c1c;
-}
-
-.error-state i {
-  font-size: 1.75rem;
-}
-
-.error-state p {
-  margin: 0;
-  color: #64748b;
-  font-size: 0.9rem;
-}
-
-.retry-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-  padding: 0.5rem 1.1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #fff;
-  color: #475569;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.retry-btn:hover {
-  border-color: #c7d2fe;
-  color: #6366f1;
-}
-
-.state-empty {
-  grid-column: 1 / -1;
-  padding: 2rem 1rem;
-}
-
-.filter-btn {
-  padding: 0.45rem 1.1rem;
-  border: 1px solid var(--border-ink, #1E1B18);
-  border-radius: 4px;
-  background: var(--card-surface, #EDEAE4);
-  color: var(--primary-ink, #1E1B18);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: none;
-  transition: all 0.2s ease;
-}
-
-.filter-btn:hover {
-  border-color: var(--border-ink, #1E1B18);
-  background: var(--primary-ink, #1E1B18);
-  color: var(--card-surface, #EDEAE4);
-}
-
-.filter-btn.active {
-  background: var(--primary-accent, #4A663B);
-  color: var(--primary-accent-text, #EDEAE4);
-  border-color: var(--border-ink, #1E1B18);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-.card {
-  border: 1px solid var(--border-ink, #1E1B18);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--card-surface, #EDEAE4);
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  box-shadow: none;
-}
-
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 2px 2px 0px var(--border-ink, #1E1B18);
-  border-color: var(--border-ink, #1E1B18);
-}
-
-.card-thumb {
-  height: 190px;
-  position: relative;
-  overflow: hidden;
-  background-size: cover;
-  background-position: center;
-}
-
-.card-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.card:hover .card-overlay {
-  opacity: 1;
-}
-
-.card-action {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  color: #1e293b;
-  font-size: 1rem;
-  text-decoration: none;
-  transition: all 0.2s ease;
+  background: var(--button);
+  transition: transform .2s var(--ease);
 }
-
-.card-action:hover {
-  background: #6366f1;
-  color: #fff;
+.switch.compact::before { transform: translateX(100%); }
+button { border: 0; background: transparent; }
+.switch button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  line-height: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: color .15s;
 }
+.switch button:hover { color: var(--blue); }
+.switch button[aria-pressed="true"] { color: white; }
+.bi-list { font-size: 1.35rem; }
+.results { margin: -14px 0 20px; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: .94rem; }
+button.reset { color: var(--blue); font-weight: 650; padding: 8px 0; }
+.reset i { font-size: .75em; margin-right: 3px; }
+.reset:hover { text-decoration: underline; }
 
-.card-body {
-  padding: 1.15rem 1.25rem 1.35rem;
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; }
+article {
+  --pad: clamp(20px, 2vw, 28px);
+  position: relative;
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  transition: box-shadow .2s, border-color .2s, transform .2s var(--ease);
+}
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2;
+  width: 100%;
+  border-radius: 21px 21px 0 0;
+  background: linear-gradient(140deg,var(--line),var(--wash));
+  overflow: hidden;
 }
 
-.card-tags {
-  display: flex;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.5rem;
+.preview i { display: none; font-size: 2rem; color: var(--muted); }
+.preview img[hidden] + i, .preview i:only-child { display: block; }
+.preview img {
+  position: absolute;
+  width: 84%;
+  height: 83%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px #16243e25;
+  opacity: 0;
+  transition: transform .26s var(--ease), opacity .16s;
 }
-
-.tag {
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: #6366f1;
-  background: rgba(99, 102, 241, 0.06);
-  padding: 0.15rem 0.5rem;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.card-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 0.35rem;
-}
-
-.card-desc {
-  font-size: 0.83rem;
-  color: #64748b;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.card-footer-action {
-  margin-top: auto;
-  padding-top: 1.25rem;
-}
-
-.card-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  background: var(--card-surface, #EDEAE4);
-  color: var(--primary-accent, #4A663B);
-  font-size: 0.8rem;
-  font-weight: 600;
-  border-radius: 4px;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  border: 1px solid var(--border-ink, #1E1B18);
-}
-
-.card-btn:hover {
-  background: var(--primary-accent, #4A663B);
-  color: var(--primary-accent-text, #EDEAE4);
-  border-color: var(--border-ink, #1E1B18);
-  transform: translateY(-1px);
-}
-
-/* Limit description to 3 lines with an ellipsis */
-.card-desc {
+.preview img.ready { opacity: 1; }
+.copy { padding: calc(var(--pad) - 4px) var(--pad) 18px; flex: 1; }
+.copy h3 { font-size: clamp(1.4rem,2vw,1.8rem); line-height: 1.24; }
+.project-name { color: var(--ink); transition: color .18s; }
+.project-name::after { position: absolute; content: ""; inset: 0; border-radius: 22px; }
+.project-name:is(:hover,:focus-visible) { color: var(--blue); }
+.copy p {
+  position: relative;
+  margin-top: 8px;
+  line-height: 1.55;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
-.fade-enter-active {
-  transition: all 0.3s ease;
+.tags { position: relative; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.tags span { font-size: .82rem; line-height: 1.45; font-weight: 620; background: var(--wash); border-radius: 8px; padding: 5px 10px; }
+.tags .matched { color: var(--blue); background: var(--tint); }
+.links {
+  margin: 0 var(--pad);
+  padding: 10px 0;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  font-size: .93rem;
+  font-weight: 650;
 }
-.fade-leave-active {
-  transition: all 0.2s ease;
+.details { margin-right: auto; gap: 8px; color: var(--blue); }
+.details i { transition: transform .2s var(--ease); }
+.links a { gap: 6px; position: relative; min-height: 40px; color: var(--muted); transition: color .16s; }
+.links a:hover { color: var(--blue); }
+.links .bi-github { font-size: 1.18em; }
+.links .bi-arrow-up-right { font-size: .8em; }
+@media (hover: hover) {
+  article:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
+  article:hover img { transform: scale(1.045); }
+  article:hover .details i { transform: translateX(4px); }
 }
-.fade-enter-from {
-  opacity: 0;
-  transform: translateY(12px);
+.list { grid-template-columns: minmax(0,1fr); gap: 16px; }
+.list article { display: grid; grid-template-columns: 21% minmax(0,1fr) auto; gap: 24px; padding: 20px; align-items: center; }
+.list .preview { aspect-ratio: 1.55; border-radius: 13px; }
+.list img { width: 91%; height: 78%; object-fit: contain; box-shadow: none; }
+.list .copy { padding: 0; }
+.list h3 { font-size: 1.35rem; }
+.list .tags { margin-top: 12px; }
+.list .links { flex-direction: column; align-items: start; gap: 0; margin: 0; padding: 0 8px 0 26px; border: 0; border-left: 1px solid var(--line); }
+.list .details { min-height: 40px; }
+.work-leave-active { display: none; }
+@media(min-width: 1061px) and (max-height: 850px) {
+  .block-section { padding-top: 42px; }
+  .section-head { margin-bottom: 26px; }
+  .heading .section-title { font-size: 3rem; }
+  .grid:not(.list) article { --pad: 22px; }
+  .grid:not(.list) .copy { padding-bottom: 14px; }
+  .grid:not(.list) .tags { margin-top: 12px; }
+  .grid:not(.list) .links { padding-block: 6px; }
 }
-.fade-leave-to {
-  opacity: 0;
+@media(max-width: 1060px) {
+  .section-head { flex-wrap: wrap; align-items: center; gap: 20px 12px; }
+  .controls { order: 1; width: 100%; }
+  .controls label { flex: 1; }
+  .grid { gap: 20px; }
 }
-
-@media (max-width: 992px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@media(max-width: 800px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+  .list article { grid-template-columns: 24% minmax(0,1fr); gap: 12px 16px; padding: 16px; }
+  .list .links { flex-direction: row; align-items: center; grid-column: 1/-1; padding: 6px 0 0; border: 0; border-top: 1px solid var(--line); gap: 14px; }
+  .list .preview { aspect-ratio: 1.25; }
+  .list .tags { display: none; }
+  .list h3 { font-size: 1.15rem; }
+  .copy p { -webkit-line-clamp: 3; }
+  .list p { font-size: .91rem; margin-top: 4px; }
 }
-
-@media (max-width: 576px) {
-  .projects {
-    padding: 4rem 1.5rem;
-  }
-  .grid {
-    grid-template-columns: 1fr;
-  }
-  .section-title {
-    font-size: 1.8rem;
-  }
+@media(max-width: 540px) {
+  .heading { flex: 1; }
+  .heading .section-title { font-size: min(7.65vw, 2.35rem); }
+  .section-tag { margin-bottom: 6px; }
+  .switch { align-self: end; }
+  .controls { gap: 8px; }
+  .technology-picker { width: 48%; }
+  .technology-picker :deep(.as-trigger) { padding: 0 12px; gap: 5px; font-size: .88rem; }
+  .controls label i { left: 12px; }
+  input { font-size: 1rem; padding: 0 6px 0 35px; }
+  input::placeholder { font-size: .84rem; }
+  .tags span { font-size: .78rem; padding: 4px 8px; }
+  .links, .list .links { font-size: .87rem; gap: 12px; }
+  .links a, .details { gap: 5px; }
+}
+@media(max-width: 355px) {
+  .controls { flex-wrap: wrap; }
+  .controls label, .technology-picker { flex: auto; width: 100%; }
+  .links, .list .links { gap: 8px; font-size: .82rem; }
+  .links .bi-arrow-up-right { display: none; }
+  .results { font-size: .85rem; }
+  article { --pad: 16px; }
 }
 </style>

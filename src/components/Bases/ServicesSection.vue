@@ -1,18 +1,18 @@
 <template>
-  <section id="services" class="services">
+  <section id="services" class="services block-section">
     <div class="container">
       <div class="section-head" v-reveal>
         <span class="section-tag">What I Do</span>
-        <h2 class="section-title">My Services</h2>
+        <h2 class="section-title">Services</h2>
       </div>
 
       <div class="grid">
         <div
           v-for="(service, index) in services"
           :key="service.title"
-          class="card"
+          class="service"
           v-reveal
-          :style="{ transitionDelay: (index % 3) * 90 + 'ms' }">
+          :style="{ '--delay': (index % 3) * 35 + 'ms' }">
           <div class="card-icon">
             <i :class="service.icon"></i>
           </div>
@@ -27,132 +27,64 @@
 <script setup>
 const services = [
   {
+    icon: "bi bi-gear",
+    title: "Backend Development",
+    desc: "I design REST and GraphQL APIs, database schemas, and role-based access controls.",
+  },
+  {
     icon: "bi bi-laptop",
     title: "Web Development",
-    desc: "Building responsive, fast, and modern websites using the latest technologies and best practices.",
+    desc: "I build websites and full-stack applications with Vue.js, JavaScript, and Node.js.",
   },
   {
     icon: "bi bi-phone",
     title: "Responsive Design",
-    desc: "Creating beautiful layouts that adapt perfectly to any device — desktop, tablet, or mobile.",
+    desc: "I adapt navigation, typography, and layouts to phones, tablets, and desktops.",
   },
   {
     icon: "bi bi-palette",
     title: "UI/UX Design",
-    desc: "Designing intuitive and visually appealing interfaces that prioritize user experience.",
-  },
-  {
-    icon: "bi bi-gear",
-    title: "Backend Development",
-    desc: "Building secure and scalable server-side applications with robust APIs and databases.",
+    desc: "I design interfaces around the steps people need to take, from signup to checkout.",
   },
   {
     icon: "bi bi-speedometer2",
     title: "Performance",
-    desc: "Optimizing websites for speed, accessibility, and search engine visibility.",
+    desc: "I improve page load times, accessibility, and search visibility.",
   },
   {
     icon: "bi bi-shield-check",
     title: "Maintenance & Support",
-    desc: "Providing ongoing support, bug fixes, and feature updates to keep your project running smoothly.",
+    desc: "I fix bugs, maintain existing code, and deliver feature updates.",
   },
 ];
 </script>
 
+
 <style scoped>
-.services {
-  padding: 6rem 2rem;
-  background: transparent;
-}
-
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.section-head {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-.section-tag {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: #4A663B;
-}
-
-.section-title {
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: #1E1B18;
-  margin-top: 0.35rem;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-.card {
-  background: #EDEAE4;
-  border: 1px solid rgba(30, 27, 24, 0.09);
+.services { background: var(--wash); }
+.grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.service {
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 2rem;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px rgba(30, 27, 24, 0.06);
+  padding: clamp(24px,2.6vw,38px);
+  transition: box-shadow .32s, transform .32s var(--ease);
 }
-
-.card:hover {
-  transform: translateY(-7px);
-  box-shadow: 0 18px 44px rgba(74, 102, 59, 0.14);
-  border-color: rgba(74, 102, 59, 0.28);
-}
-
+.service:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
 .card-icon {
-  width: 50px;
-  height: 50px;
-  background: rgba(74, 102, 59, 0.1);
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1.2rem;
-  transition: background 0.3s ease;
+  background: var(--tint);
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 28px;
+  color: var(--blue);
+  font-size: 1.5rem;
+  transition: transform .3s var(--ease), color .3s, background .3s;
 }
-
-.card:hover .card-icon {
-  background: rgba(74, 102, 59, 0.18);
-}
-
-.card-icon i {
-  font-size: 1.3rem;
-  color: #4A663B;
-}
-
-.card h3 {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #1E1B18;
-  margin-bottom: 0.6rem;
-}
-
-.card p {
-  font-size: 0.88rem;
-  color: #594D42;
-  line-height: 1.65;
-  margin: 0;
-}
-
-@media (max-width: 992px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 576px) {
-  .services { padding: 4rem 1.5rem; }
-  .grid { grid-template-columns: 1fr; }
-  .section-title { font-size: 1.8rem; }
-}
+.service:hover .card-icon { transform: rotate(-8deg); color: white; background: var(--button); }
+.service h3 { font-size: 1.35rem; margin-bottom: 12px; }
+@media(max-width:950px) { .grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:630px) { .grid { grid-template-columns: 1fr; } }
 </style>

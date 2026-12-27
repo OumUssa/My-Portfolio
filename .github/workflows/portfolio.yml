@@ -1,0 +1,88 @@
+name: Portfolio
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish to Docker Hub and deploy to the configured VPS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: docker build --build-arg VITE_TELEGRAM_USERNAME -t portfolio:test .
+        env:
+          VITE_TELEGRAM_USERNAME: ${{ vars.VITE_TELEGRAM_USERNAME }}
+      - name: Check NGINX and client-side routing
+        run: |
+          docker run -d --rm --name preview -p 127.0.0.1:8080:8080 portfolio:test
+          curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:8080/mark.svg | grep '<svg'
+          curl -fsS http://127.0.0.1:8080/detail/portfolio | grep 'id="app"'
+          docker stop preview
+      - if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+        run: docker save portfolio:test | gzip > portfolio.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+        with:
+          name: tested-image
+          path: portfolio.tar.gz
+          retention-days: 1
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    needs: verify
+    environment: production
+    concurrency: portfolio-production
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/oum-portfolio:${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-image
+      - name: Publish tested image
+        env:
+          HUB_USER: ${{ vars.DOCKERHUB_USERNAME }}
+          HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          docker load -i portfolio.tar.gz
+          docker tag portfolio:test "$IMAGE"
+          printf '%s' "$HUB_TOKEN" | docker login -u "$HUB_USER" --password-stdin
+          docker push "$IMAGE"
+      - name: Update the portfolio service
+        env:
+          TARGET: ${{ vars.VPS_TARGET }}
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          [[ "$IMAGE" =~ ^[a-z0-9_-]+/oum-portfolio:[0-9a-f]{40}$ ]]
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$TARGET" "sh -se -- $IMAGE" <<'DEPLOY'
+            docker compose -p oum-portfolio -f - up -d --pull always --wait <<COMPOSE
+          services:
+            web:
+              image: $1
+              restart: unless-stopped
+              ports:
+                - "127.0.0.1:8080:8080"
+          COMPOSE
+            curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:8080/mark.svg | grep '<svg'
+          DEPLOY

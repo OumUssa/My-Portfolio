@@ -13,6 +13,7 @@ projects_vue = r'''<template>
         <h2 class="section-title">Recent Projects</h2>
       </div>
 
+      <p v-if="failed" role="alert">Could not load projects.</p>
       <div class="filter-bar">
         <button
           v-for="tab in tabs"
@@ -28,7 +29,7 @@ projects_vue = r'''<template>
         <transition-group name="fade">
           <div
             v-for="project in filteredProjects"
-            :key="project.title"
+            :key="project.id"
             class="card">
             <div
               class="card-thumb"
@@ -61,78 +62,24 @@ projects_vue = r'''<template>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
-import worksyncImage from "@/assets/Worksync.png";
+import { computed, onMounted, ref } from "vue";
+import { fetchProjects } from "@/data/projectsApi";
 
-const tabs = ["All", "Web App", "Landing Page", "Dashboard"];
+const projects = ref([]);
+const failed = ref(false);
 const activeTab = ref("All");
+const tabs = computed(() => ["All", ...new Set(projects.value.flatMap(p => p.categories))]);
+const filteredProjects = computed(() => activeTab.value === "All"
+  ? projects.value
+  : projects.value.filter(p => p.categories.includes(activeTab.value))
+);
 
-const projects = [
-  {
-    title: "WorkSync",
-    desc: "A freelance marketplace for seamless collaboration between clients and freelancers.",
-    tags: ["Vue.js", "HTML5", "CSS3", "API", "JavaScript"],
-    category: "Web App",
-    color: "#6366f1",
-    image: worksyncImage,
-    liveLink: "https://worksync-eta.vercel.app/",
-    githubLink: "https://github.com/horsenghab/freelancer-ant-g2",
-  },
-  {
-    title: "Portfolio Website",
-    desc: "A clean, responsive personal portfolio with smooth animations.",
-    tags: ["Vue.js", "CSS3"],
-    category: "Landing Page",
-    color: "#ec4899",
-    image: "https://via.placeholder.com/400x300?text=Portfolio",
-    liveLink: "https://your-portfolio.com/",
-    githubLink: "https://github.com/yourname/portfolio",
-  },
-  {
-    title: "Task Management App",
-    desc: "A productivity tool with drag-and-drop, real-time updates, and team collaboration.",
-    tags: ["Vue.js", "Firebase"],
-    category: "Web App",
-    color: "#0ea5e9",
-    image: "https://via.placeholder.com/400x300?text=Task+App",
-    liveLink: "https://task-management-app.com/",
-    githubLink: "https://github.com/yourname/task-app",
-  },
-  {
-    title: "Analytics Dashboard",
-    desc: "A data visualization dashboard with charts, filters, and export features.",
-    tags: ["Vue.js", "Chart.js"],
-    category: "Dashboard",
-    color: "#10b981",
-    image: "https://via.placeholder.com/400x300?text=Analytics",
-    liveLink: "https://analytics-dashboard.com/",
-    githubLink: "https://github.com/yourname/analytics-dashboard",
-  },
-  {
-    title: "Restaurant Landing Page",
-    desc: "A beautiful restaurant site with menu, reservations, and gallery.",
-    tags: ["HTML", "CSS", "JavaScript"],
-    category: "Landing Page",
-    color: "#f43f5e",
-    image: "https://via.placeholder.com/400x300?text=Restaurant",
-    liveLink: "https://restaurant-landing.com/",
-    githubLink: "https://github.com/yourname/restaurant-site",
-  },
-  {
-    title: "Admin Panel",
-    desc: "A feature-rich admin dashboard with user management and analytics.",
-    tags: ["Vue.js", "Tailwind"],
-    category: "Dashboard",
-    color: "#a78bfa",
-    image: "https://via.placeholder.com/400x300?text=Admin+Panel",
-    liveLink: "https://admin-panel-demo.com/",
-    githubLink: "https://github.com/yourname/admin-panel",
-  },
-];
-
-const filteredProjects = computed(() => {
-  if (activeTab.value === "All") return projects;
-  return projects.filter((p) => p.category === activeTab.value);
+onMounted(async () => {
+  try {
+    projects.value = await fetchProjects();
+  } catch {
+    failed.value = true;
+  }
 });
 </script>
 

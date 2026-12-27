@@ -1,0 +1,110 @@
+/* Only bundle the Bootstrap glyphs used in the portfolio and dashboard.
+   Add a mask below when introducing a new bi-* icon. */
+.bi::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -.125em;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.bi-activity { --icon: url("bootstrap-icons/icons/activity.svg"); }
+.bi-arrow-down { --icon: url("bootstrap-icons/icons/arrow-down.svg"); }
+.bi-arrow-left { --icon: url("bootstrap-icons/icons/arrow-left.svg"); }
+.bi-arrow-repeat { --icon: url("bootstrap-icons/icons/arrow-repeat.svg"); }
+.bi-arrow-right { --icon: url("bootstrap-icons/icons/arrow-right.svg"); }
+.bi-arrow-up { --icon: url("bootstrap-icons/icons/arrow-up.svg"); }
+.bi-arrow-up-right { --icon: url("bootstrap-icons/icons/arrow-up-right.svg"); }
+.bi-award { --icon: url("bootstrap-icons/icons/award.svg"); }
+.bi-bar-chart-line { --icon: url("bootstrap-icons/icons/bar-chart-line.svg"); }
+.bi-bootstrap { --icon: url("bootstrap-icons/icons/bootstrap.svg"); }
+.bi-box { --icon: url("bootstrap-icons/icons/box.svg"); }
+.bi-box-arrow-up-right { --icon: url("bootstrap-icons/icons/box-arrow-up-right.svg"); }
+.bi-box-seam { --icon: url("bootstrap-icons/icons/box-seam.svg"); }
+.bi-boxes { --icon: url("bootstrap-icons/icons/boxes.svg"); }
+.bi-braces { --icon: url("bootstrap-icons/icons/braces.svg"); }
+.bi-briefcase { --icon: url("bootstrap-icons/icons/briefcase.svg"); }
+.bi-building { --icon: url("bootstrap-icons/icons/building.svg"); }
+.bi-calendar3 { --icon: url("bootstrap-icons/icons/calendar3.svg"); }
+.bi-camera { --icon: url("bootstrap-icons/icons/camera.svg"); }
+.bi-chat-left-dots-fill { --icon: url("bootstrap-icons/icons/chat-left-dots-fill.svg"); }
+.bi-check-circle-fill { --icon: url("bootstrap-icons/icons/check-circle-fill.svg"); }
+.bi-check-lg { --icon: url("bootstrap-icons/icons/check-lg.svg"); }
+.bi-check2 { --icon: url("bootstrap-icons/icons/check2.svg"); }
+.bi-check2-circle { --icon: url("bootstrap-icons/icons/check2-circle.svg"); }
+.bi-chevron-down { --icon: url("bootstrap-icons/icons/chevron-down.svg"); }
+.bi-chevron-right { --icon: url("bootstrap-icons/icons/chevron-right.svg"); }
+.bi-clipboard { --icon: url("bootstrap-icons/icons/clipboard.svg"); }
+.bi-clock { --icon: url("bootstrap-icons/icons/clock.svg"); }
+.bi-cloud-arrow-down { --icon: url("bootstrap-icons/icons/cloud-arrow-down.svg"); }
+.bi-cloud-arrow-up { --icon: url("bootstrap-icons/icons/cloud-arrow-up.svg"); }
+.bi-code-slash { --icon: url("bootstrap-icons/icons/code-slash.svg"); }
+.bi-code-square { --icon: url("bootstrap-icons/icons/code-square.svg"); }
+.bi-collection { --icon: url("bootstrap-icons/icons/collection.svg"); }
+.bi-command { --icon: url("bootstrap-icons/icons/command.svg"); }
+.bi-copy { --icon: url("bootstrap-icons/icons/copy.svg"); }
+.bi-cpu { --icon: url("bootstrap-icons/icons/cpu.svg"); }
+.bi-database { --icon: url("bootstrap-icons/icons/database.svg"); }
+.bi-database-fill { --icon: url("bootstrap-icons/icons/database-fill.svg"); }
+.bi-database-fill-gear { --icon: url("bootstrap-icons/icons/database-fill-gear.svg"); }
+.bi-diagram-3 { --icon: url("bootstrap-icons/icons/diagram-3.svg"); }
+.bi-download { --icon: url("bootstrap-icons/icons/download.svg"); }
+.bi-envelope { --icon: url("bootstrap-icons/icons/envelope.svg"); }
+.bi-exclamation-circle { --icon: url("bootstrap-icons/icons/exclamation-circle.svg"); }
+.bi-exclamation-circle-fill { --icon: url("bootstrap-icons/icons/exclamation-circle-fill.svg"); }
+.bi-eye { --icon: url("bootstrap-icons/icons/eye.svg"); }
+.bi-facebook { --icon: url("bootstrap-icons/icons/facebook.svg"); }
+.bi-filetype-js { --icon: url("bootstrap-icons/icons/filetype-js.svg"); }
+.bi-filetype-json { --icon: url("bootstrap-icons/icons/filetype-json.svg"); }
+.bi-filetype-jsx { --icon: url("bootstrap-icons/icons/filetype-jsx.svg"); }
+.bi-folder-fill { --icon: url("bootstrap-icons/icons/folder-fill.svg"); }
+.bi-folder-x { --icon: url("bootstrap-icons/icons/folder-x.svg"); }
+.bi-folder2-open { --icon: url("bootstrap-icons/icons/folder2-open.svg"); }
+.bi-gear { --icon: url("bootstrap-icons/icons/gear.svg"); }
+.bi-geo-alt { --icon: url("bootstrap-icons/icons/geo-alt.svg"); }
+.bi-github { --icon: url("bootstrap-icons/icons/github.svg"); }
+.bi-grid { --icon: url("bootstrap-icons/icons/grid.svg"); }
+.bi-grid-1x2-fill { --icon: url("bootstrap-icons/icons/grid-1x2-fill.svg"); }
+.bi-hdd-network { --icon: url("bootstrap-icons/icons/hdd-network.svg"); }
+.bi-hdd-stack { --icon: url("bootstrap-icons/icons/hdd-stack.svg"); }
+.bi-image { --icon: url("bootstrap-icons/icons/image.svg"); }
+.bi-info-circle { --icon: url("bootstrap-icons/icons/info-circle.svg"); }
+.bi-info-circle-fill { --icon: url("bootstrap-icons/icons/info-circle-fill.svg"); }
+.bi-journal-code { --icon: url("bootstrap-icons/icons/journal-code.svg"); }
+.bi-laptop { --icon: url("bootstrap-icons/icons/laptop.svg"); }
+.bi-layers { --icon: url("bootstrap-icons/icons/layers.svg"); }
+.bi-layers-fill { --icon: url("bootstrap-icons/icons/layers-fill.svg"); }
+.bi-lightning-charge { --icon: url("bootstrap-icons/icons/lightning-charge.svg"); }
+.bi-linkedin { --icon: url("bootstrap-icons/icons/linkedin.svg"); }
+.bi-list { --icon: url("bootstrap-icons/icons/list.svg"); }
+.bi-moon { --icon: url("bootstrap-icons/icons/moon.svg"); }
+.bi-mortarboard { --icon: url("bootstrap-icons/icons/mortarboard.svg"); }
+.bi-palette { --icon: url("bootstrap-icons/icons/palette.svg"); }
+.bi-pencil-square { --icon: url("bootstrap-icons/icons/pencil-square.svg"); }
+.bi-person { --icon: url("bootstrap-icons/icons/person.svg"); }
+.bi-person-badge { --icon: url("bootstrap-icons/icons/person-badge.svg"); }
+.bi-person-circle { --icon: url("bootstrap-icons/icons/person-circle.svg"); }
+.bi-phone { --icon: url("bootstrap-icons/icons/phone.svg"); }
+.bi-pie-chart { --icon: url("bootstrap-icons/icons/pie-chart.svg"); }
+.bi-play-circle { --icon: url("bootstrap-icons/icons/play-circle.svg"); }
+.bi-play-fill { --icon: url("bootstrap-icons/icons/play-fill.svg"); }
+.bi-plus-lg { --icon: url("bootstrap-icons/icons/plus-lg.svg"); }
+.bi-reply { --icon: url("bootstrap-icons/icons/reply.svg"); }
+.bi-rocket-takeoff-fill { --icon: url("bootstrap-icons/icons/rocket-takeoff-fill.svg"); }
+.bi-search { --icon: url("bootstrap-icons/icons/search.svg"); }
+.bi-send { --icon: url("bootstrap-icons/icons/send.svg"); }
+.bi-server { --icon: url("bootstrap-icons/icons/server.svg"); }
+.bi-shield-check { --icon: url("bootstrap-icons/icons/shield-check.svg"); }
+.bi-speedometer2 { --icon: url("bootstrap-icons/icons/speedometer2.svg"); }
+.bi-stack { --icon: url("bootstrap-icons/icons/stack.svg"); }
+.bi-sun { --icon: url("bootstrap-icons/icons/sun.svg"); }
+.bi-telephone { --icon: url("bootstrap-icons/icons/telephone.svg"); }
+.bi-terminal { --icon: url("bootstrap-icons/icons/terminal.svg"); }
+.bi-text-wrap { --icon: url("bootstrap-icons/icons/text-wrap.svg"); }
+.bi-translate { --icon: url("bootstrap-icons/icons/translate.svg"); }
+.bi-trash3 { --icon: url("bootstrap-icons/icons/trash3.svg"); }
+.bi-x-circle-fill { --icon: url("bootstrap-icons/icons/x-circle-fill.svg"); }
+.bi-x-lg { --icon: url("bootstrap-icons/icons/x-lg.svg"); }
+.bi-youtube { --icon: url("bootstrap-icons/icons/youtube.svg"); }

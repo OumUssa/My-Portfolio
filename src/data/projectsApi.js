@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://api-portfolio-back-end.onrender.com";
+import { API_BASE_URL, PROJECTS_PATH, fetchCollection } from "./portfolioApi";
 
 function normalizeAssetUrl(value) {
   if (!value || typeof value !== "string") {
@@ -61,19 +61,8 @@ export function normalizeProject(project) {
   };
 }
 
-export async function fetchProjects() {
-  const response = await fetch(`${API_BASE_URL}/api/auth/projects`);
-
-  if (!response.ok) {
-    throw new Error(`Failed to load projects (${response.status})`);
-  }
-
-  const payload = await response.json();
-
-  if (!payload?.result || !Array.isArray(payload?.data)) {
-    return [];
-  }
-
+export async function fetchProjects(signal) {
+  const { payload } = await fetchCollection(PROJECTS_PATH, signal);
   return payload.data.map(normalizeProject);
 }
 

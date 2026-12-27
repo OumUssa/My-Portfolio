@@ -1,0 +1,176 @@
+:root {
+  --paper: #fcfcfd;
+  --surface: #fff;
+  --wash: #f3f5fa;
+  --ink: #101217;
+  --muted: #4b576b;
+  --line: #dfe3eb;
+  --blue: #00785b;
+  --tint: #def8f0;
+  --button: #28e4a5;
+  --cyan: #007c94;
+  --heading: "Space Grotesk Variable", "Noto Sans Khmer Variable", sans-serif;
+  --mono: "JetBrains Mono Variable", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --header: 82px;
+  --ease: cubic-bezier(.2,.75,.25,1);
+  --shadow: 0 16px 40px #12234512;
+}
+[data-bs-theme="dark"] {
+  --paper: #080d18;
+  --surface: #111827;
+  --wash: #0b121f;
+  --ink: #f8fafc;
+  --muted: #a6b3c8;
+  --line: #243044;
+  --blue: #34e4aa;
+  --tint: #0d2d2b;
+  --cyan: #45d6f1;
+  color-scheme: dark;
+  --shadow: 0 16px 40px #0003;
+}
+html { scroll-behavior: auto; }
+
+@media (forced-colors: none) {
+  html {
+    --scroll-start: color-mix(in srgb, var(--blue) 82%, var(--wash));
+    --scroll-end: color-mix(in srgb, var(--cyan) 78%, var(--wash));
+  }
+
+  /* Keep the full drag target around the narrower visible thumb. */
+  html::-webkit-scrollbar { width: 14px; height: 14px; }
+  html::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-corner { background: var(--wash); }
+  html::-webkit-scrollbar-thumb {
+    min-height: 44px;
+    min-width: 44px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(var(--scroll-start), var(--scroll-end)) padding-box;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(var(--blue), var(--cyan)) padding-box;
+  }
+  html::-webkit-scrollbar-thumb:active { background: var(--blue) padding-box; }
+
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-color: var(--scroll-start) var(--wash); }
+  }
+}
+
+body {
+  margin: 0;
+  font-family: "Inter Variable", "Noto Sans Khmer Variable", "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; }
+img { max-width: 100%; display: block; }
+.portfolio {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.portfolio section[id] { scroll-margin-top: var(--header); }
+.network-backdrop { position: relative; isolation: isolate; }
+.network-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: linear-gradient(#849cc710 1px,transparent 1px),linear-gradient(90deg,#849cc710 1px,transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+  mask-image: linear-gradient(90deg,#0007,#0005 25%,black 76%,#000c);
+}
+.portfolio :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.portfolio ::selection { background: var(--button); color: #051611; }
+.portfolio :is(h1,h2,h3,h4) { margin: 0; font-family: var(--heading); font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
+.portfolio p { color: var(--muted); margin: 0; }
+.portfolio .container {
+  width: min(86%, 1220px);
+  max-width: none;
+  padding: 0;
+  margin: auto;
+}
+.portfolio button { font-family: inherit; }
+.portfolio :is(button,a) { touch-action: manipulation; }
+.portfolio .lucide { flex: none; }
+:lang(km) .portfolio :is(h1,h2,h3,h4,.section-tag,.action) { letter-spacing: normal; line-height: 1.6; }
+
+.block-section { padding: clamp(52px, 6vw, 88px) 0; }
+.section-head { margin-bottom: clamp(24px, 2.8vw, 40px); }
+.section-tag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 .79rem var(--mono), "Noto Sans Khmer Variable";
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .76rem;
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+.section-tag::before { content: ""; width: 32px; height: 2px; background: currentColor; }
+.portfolio .section-title { font-size: clamp(2.1rem,3.6vw,3.15rem); letter-spacing: -.045em; line-height: 1.1; }
+.section-title::after { content: "."; color: var(--blue); }
+.portfolio .action, .portfolio .circle-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  transition: transform .18s var(--ease), color .15s, background .15s, box-shadow .18s, border-color .15s;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  line-height: 1.2;
+}
+.portfolio .action {
+  padding: 0 23px;
+  gap: 12px;
+  min-height: 52px;
+  font-weight: 600;
+  font-size: .98rem;
+}
+.action i { font-size: 1.12em; transition: transform .18s var(--ease); }
+.portfolio .primary { background: var(--button); border-color: transparent; color: #041b16; }
+.portfolio .circle-link { width: 44px; height: 44px; border-radius: 50%; font-size: 1.2rem; }
+.portfolio :is(.circle-link,.action):hover:not(:disabled) {
+  transform: translateY(-3px);
+  color: var(--blue);
+  border-color: var(--blue);
+  box-shadow: var(--shadow);
+}
+.portfolio .action.primary:hover:not(:disabled) {
+  background: #68f2c1;
+  color: #041b16;
+  box-shadow: 0 9px 28px #14dca328;
+}
+
+.portfolio :is(.circle-link,.action):active:not(:disabled) { transform: scale(.96); }
+.action:disabled { opacity: .6; }
+.page-leave-active { display: none; }
+.page-enter-active { animation: fade-in .14s var(--ease); }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+}
+@keyframes arrive { from { opacity: 0; translate: 0 12px; } }
+.reveal { opacity: 0; translate: 0 12px; }
+.reveal-visible { animation: arrive .28s var(--ease) var(--delay,0s) backwards; opacity: 1; translate: none; }
+.reveal:focus-within { opacity: 1; translate: none; }
+@media (max-width: 970px) {
+  :root { --header: 74px; }
+  .portfolio .container { width: 90%; }
+}
+@media (max-width: 540px) {
+  .portfolio .action { min-height: 48px; padding: 0 18px; font-size: .9rem; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio *, .portfolio *::before, .portfolio *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; translate: none; }
+}

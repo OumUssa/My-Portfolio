@@ -1,9 +1,7 @@
-import AboutMe from "@/components/pages/AboutMe.vue";
 import Home from "@/components/pages/Home.vue";
 import { createRouter, createWebHistory } from "vue-router";
-import detail from "@/components/pages/detail.vue";
-import Login from "@/components/pages/Login.vue";
-import Admin from "@/components/pages/Admin.vue";
+
+import { scrollToSection, stopScrolling } from "./scroll";
 
 // Note: App.vue is the root app shell (mounted once in main.js) and must never
 // also be used as a route `component` — doing so instantiates it a second
@@ -15,12 +13,12 @@ const router = createRouter({
     {
       path: "/login",
       name: "Login",
-      component: Login,
+      component: () => import("@/components/pages/Login.vue"),
     },
     {
       path: "/admin",
       name: "Admin",
-      component: Admin,
+      component: () => import("@/components/pages/Admin.vue"),
       meta: { requiresAdmin: true },
     },
     {
@@ -33,23 +31,32 @@ const router = createRouter({
       component: Home,
     },
     {
+      path: "/Engineering",
+      name: "Engineering",
+      component: () => import("@/components/pages/Engineering.vue"),
+    },
+    {
       path: "/About-Me",
-      component: AboutMe,
+      component: () => import("@/components/pages/AboutMe.vue"),
       name: "About-Me",
     },
     {
       path: "/detail/:id",
-      component: detail,
+      component: () => import("@/components/pages/detail.vue"),
       name: "detail",
       props: true,
     },
   ],
   scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition;
-    } else {
-      return { top: 0 };
-    }
+    stopScrolling();
+    if (savedPosition) return savedPosition;
+    const target = to.hash && document.getElementById(to.hash.slice(1));
+    if (!target) return { top: 0 };
+
+    const header = document.querySelector(".site-header")?.offsetHeight || 0;
+    const top = target.getBoundingClientRect().top + window.scrollY - header;
+    if (to.path !== from.path) return { top, behavior: "instant" };
+    return scrollToSection(top);
   },
 });
 

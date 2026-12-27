@@ -1,33 +1,44 @@
 <template>
   <div ref="root" class="as" :class="{ open, up, disabled }" @keydown="onKey">
     <button
+      ref="trigger"
       type="button"
+      role="combobox"
       class="as-trigger"
+      :aria-label="ariaLabel || placeholder"
+      :aria-controls="open ? menuId : undefined"
+      :aria-activedescendant="open && options[highlighted] ? menuId + '-' + highlighted : undefined"
       :disabled="disabled"
       aria-haspopup="listbox"
       :aria-expanded="open"
       @click="toggle">
-      <span class="as-value" :class="{ 'as-placeholder': !displayText }">
-        {{ displayText || placeholder }}
-      </span>
-      <span v-if="multiple && selectedList.length" class="as-count">{{ selectedList.length }}</span>
+      <Transition name="as-swap">
+        <span :key="displayText" class="as-value" :class="{ 'as-placeholder': !displayText }">
+          <slot name="value" :selected="selected">{{ displayText || placeholder }}</slot>
+        </span>
+      </Transition>
+      <span v-if="multiple && selectedList.length" :key="selectedList.length" class="as-count">{{ selectedList.length }}</span>
       <i class="bi bi-chevron-down as-chevron"></i>
     </button>
 
     <transition name="as-pop">
-      <div v-if="open" class="as-menu" role="listbox">
+      <div v-if="open" :id="menuId" class="as-menu" role="listbox"
+        :aria-label="ariaLabel || placeholder" :aria-multiselectable="multiple" :style="{ maxHeight: menuHeight }">
         <div v-if="!options.length" class="as-empty">{{ emptyText }}</div>
         <button
           v-for="(opt, i) in options"
           :key="opt.value"
+          :id="menuId + '-' + i"
+          tabindex="-1"
           type="button"
           role="option"
           class="as-option"
           :class="{ active: i === highlighted, selected: isSelected(opt) }"
           :aria-selected="isSelected(opt)"
-          @mouseenter="highlighted = i"
+          @mousemove="highlighted = i"
+          @mousedown.prevent
           @click="choose(opt)">
-          <span class="as-label">{{ opt.label }}</span>
+          <span class="as-label" :lang="opt.lang">{{ opt.label }}</span>
           <i v-if="isSelected(opt)" class="bi bi-check2 as-check"></i>
         </button>
       </div>
@@ -36,23 +47,29 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from "vue";
 
 const props = defineProps({
   modelValue: { type: [String, Number, Array], default: "" },
   multiple: { type: Boolean, default: false },
   options: { type: Array, default: () => [] }, // [{ value, label }]
   placeholder: { type: String, default: "Select..." },
+  ariaLabel: { type: String, default: "" },
   emptyText: { type: String, default: "No options" },
   disabled: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "open"]);
 
 const root = ref(null);
+const trigger = ref(null);
+const menuId = useId();
+const menuHeight = ref("");
 const open = ref(false);
 const up = ref(false);
 const highlighted = ref(-1);
+let prefix = "";
+let lastKeyTime = 0;
 
 const selected = computed(() => props.options.find((o) => o.value === props.modelValue) || null);
 
@@ -78,15 +95,20 @@ function isSelected(opt) {
 function openMenu() {
   if (props.disabled) return;
   const rect = root.value.getBoundingClientRect();
-  const needed = Math.min(props.options.length, 6) * 40 + 16;
-  up.value = window.innerHeight - rect.bottom < needed && rect.top > needed;
+  const header = document.querySelector(".site-header")?.offsetHeight || 0;
+  const above = rect.top - header - 16;
+  const below = window.innerHeight - rect.bottom - 16;
+  up.value = below < Math.min(260, props.options.length * 42 + 16) && above > below;
+  menuHeight.value = Math.max(90, Math.min(260, up.value ? above : below)) + "px";
   highlighted.value = Math.max(0, props.options.findIndex((o) => isSelected(o)));
   open.value = true;
-  nextTick(() => root.value?.querySelector(".as-option.active")?.scrollIntoView({ block: "nearest" }));
+  emit("open");
+  nextTick(scrollToHighlight);
 }
 
 function close() {
   open.value = false;
+  prefix = "";
 }
 
 function toggle() {
@@ -94,6 +116,7 @@ function toggle() {
 }
 
 function choose(opt) {
+  trigger.value?.focus({ preventScroll: true });
   if (props.multiple) {
     const current = Array.isArray(props.modelValue) ? props.modelValue : [];
     emit(
@@ -108,14 +131,29 @@ function choose(opt) {
 }
 
 function onKey(e) {
+  if (e.key === "Tab") {
+    close();
+    return;
+  }
   if (e.key === "Escape" && open.value) {
+    e.preventDefault();
     e.stopPropagation();
     close();
     return;
   }
-  if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
+  if (e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    if (!open.value) openMenu();
+    prefix = (e.timeStamp - lastKeyTime < 600 ? prefix : "") + e.key.toLowerCase();
+    lastKeyTime = e.timeStamp;
+    const match = props.options.findIndex(opt => String(opt.label).toLowerCase().startsWith(prefix));
+    if (match >= 0) highlighted.value = match;
+    nextTick(scrollToHighlight);
+    return;
+  }
+  if (!["ArrowDown", "ArrowUp", "Enter", " ", "Home", "End"].includes(e.key)) return;
   if (!open.value) {
-    if (e.key !== "Enter") {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       openMenu();
     }
@@ -126,8 +164,14 @@ function onKey(e) {
   if (!n) return;
   if (e.key === "ArrowDown") highlighted.value = (highlighted.value + 1) % n;
   else if (e.key === "ArrowUp") highlighted.value = (highlighted.value - 1 + n) % n;
+  else if (e.key === "Home") highlighted.value = 0;
+  else if (e.key === "End") highlighted.value = n - 1;
   else if (props.options[highlighted.value]) choose(props.options[highlighted.value]);
-  nextTick(() => root.value?.querySelector(".as-option.active")?.scrollIntoView({ block: "nearest" }));
+  nextTick(scrollToHighlight);
+}
+
+function scrollToHighlight() {
+  if (open.value) root.value?.querySelector(".as-option.active")?.scrollIntoView({ block: "nearest" });
 }
 
 function onOutside(e) {
@@ -150,6 +194,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutside));
   --as-hover: rgba(99, 102, 241, 0.1);
   position: relative;
   width: 100%;
+  min-width: 0;
 }
 
 [data-bs-theme="dark"] .as {
@@ -259,14 +304,43 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutside));
 
 .as-empty { padding: 12px; font-size: 13px; color: var(--as-muted); text-align: center; }
 
-.as-pop-enter-active { transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.2, 1.1, 0.3, 1); }
-.as-pop-leave-active { transition: opacity 0.12s ease, transform 0.12s ease; }
+.portfolio .as {
+  --as-bg: var(--surface);
+  --as-bg-open: var(--surface);
+  --as-border: var(--line);
+  --as-menu-border: var(--line);
+  --as-menu: var(--surface);
+  --as-text: var(--ink);
+  --as-muted: var(--muted);
+  --as-hover: var(--tint);
+}
+.portfolio .as-trigger {
+  height: 46px;
+  font-size: .92rem;
+  padding: 0 16px;
+  border-radius: var(--picker-radius, 13px);
+}
+.portfolio .as-trigger:hover, .portfolio .as.open .as-trigger { border-color: var(--blue); }
+.portfolio .as.open .as-trigger { box-shadow: 0 0 0 4px var(--tint); }
+.portfolio .as.open .as-chevron, .portfolio .as-option.selected { color: var(--blue); }
+.portfolio .as-option { font-size: .9rem; font-weight: 500; }
+.portfolio .as-menu { box-shadow: var(--shadow); backdrop-filter: none; }
+.as-menu { overscroll-behavior: contain; }
+.as-chevron { flex: none; }
+.as-swap-enter-active, .as-count { animation: as-pick .18s ease-out; }
+.as-swap-leave-active { display: none; }
+@keyframes as-pick {
+  from { opacity: .25; transform: translateY(4px); }
+}
+.as-pop-enter-active { transition: opacity .14s ease, transform .18s cubic-bezier(.2,.8,.3,1); }
+.as-pop-leave-active { pointer-events: none; transition: opacity .1s ease, transform .1s ease; }
 .as-pop-enter-from,
 .as-pop-leave-to { opacity: 0; transform: scale(0.94) translateY(-6px); }
 .as.up .as-pop-enter-from,
 .as.up .as-pop-leave-to { transform: scale(0.94) translateY(6px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .as-trigger, .as-chevron, .as-pop-enter-active, .as-pop-leave-active { transition: none; }
+  .as-trigger, .as-chevron, .as-option, .as-pop-enter-active, .as-pop-leave-active { transition: none; }
+  .as-swap-enter-active, .as-count { animation: none; }
 }
 </style>
