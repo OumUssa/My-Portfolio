@@ -9,7 +9,7 @@ function draw() {
   const el = canvas.value;
   const w = el.clientWidth;
   const h = el.parentElement.clientHeight;
-  const scale = Math.min(2, devicePixelRatio);
+  const scale = Math.min(1.5, devicePixelRatio);
   el.width = w * scale;
   el.height = el.clientHeight * scale;
   const ctx = el.getContext("2d");
@@ -35,12 +35,12 @@ function draw() {
     return seed / 2147483647;
   }
   const columns = Math.ceil(w / 11);
-  const rows = 46;
+  const rows = w < 640 ? 20 : 36;
   let previous;
   for (let i = 0; i <= rows; i++) {
     const z = i / rows;
     const row = [];
-    for (let j = -24; j < columns + 24; j++) {
+    for (let j = -4; j < columns + 4; j++) {
       const u = j / columns;
       const x = u + (u - .55) * z * .15 + Math.sin(u * 10 + z * 4) * z * .05;
       const y = h - depth * height(x, z);

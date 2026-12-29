@@ -3,12 +3,12 @@ import { ArrowDown, Mail, MapPin, ChevronDown } from "@lucide/vue";
 import { t } from "@/data/language";
 import CvLink from "../layouts/CvLink.vue";
 import ProfileTerminal from "./ProfileTerminal.vue";
-import NetworkWave from "./NetworkWave.vue";
+import HeroParticleWave from "./HeroParticleWave.vue";
 </script>
 
 <template>
   <section id="home" class="hero network-backdrop">
-    <NetworkWave />
+    <HeroParticleWave />
     <div class="container hero-inner">
       <div class="intro">
         <div class="availability"><span></span>{{ t("Available for opportunities", "បើកទទួលឱកាសការងារ") }}</div>

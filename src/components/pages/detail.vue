@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { t } from "@/data/language";
 import { storeToRefs } from "pinia";
 import { useProjectsStore } from "@/stores/projects";
@@ -10,6 +10,8 @@ const { projects, results, loading, failed } = storeToRefs(store);
 const project = computed(() => projects.value.find(item => String(item.id) === String(props.id)));
 const playing = ref(false);
 const failedImage = ref("");
+const mediaFrame = ref(null);
+const playerScale = ref(1);
 
 // Keep next/previous within the current search unless a link was opened outside it.
 const collection = computed(() => results.value.includes(project.value) ? results.value : projects.value);
@@ -38,6 +40,37 @@ const youtubeEmbedUrl = computed(() => {
     return "";
   }
 });
+
+// In Chromium device mode the embedded player can be drawn at the host
+// display density instead of the emulated density (crbug.com/590532657).
+let renderedRatio;
+function fitPlayer() {
+  const ratio = renderedRatio ? window.devicePixelRatio / renderedRatio : 1;
+  playerScale.value = playing.value && ratio > 1.05 && matchMedia("(max-width: 880px)").matches
+    ? ratio : 1;
+}
+
+watch(mediaFrame, (frame, _, onCleanup) => {
+  if (!frame || !youtubeEmbedUrl.value || !window.ResizeObserver) return;
+  const observer = new ResizeObserver(([entry]) => {
+    const pixels = entry.devicePixelContentBoxSize?.[0]?.inlineSize;
+    if (!pixels || !entry.contentRect.width) return;
+    renderedRatio = Math.round(100 * pixels / entry.contentRect.width) / 100;
+    fitPlayer();
+  });
+  observer.observe(frame);
+  onCleanup(() => observer.disconnect());
+});
+
+function playDemo() {
+  playing.value = true;
+  fitPlayer();
+}
+
+// Align the player with the viewport origin so taps match its controls.
+watch(playerScale, scale => {
+  if (scale > 1) mediaFrame.value?.scrollIntoView({ block: "start", inline: "start" });
+}, { flush: "post" });
 
 onMounted(() => {
   if (!project.value) store.load();
@@ -91,8 +124,9 @@ onMounted(() => {
           </div>
         </header>
         <div class="detail-grid">
-          <div class="media-frame">
-            <iframe v-if="youtubeEmbedUrl && playing" :src="youtubeEmbedUrl + '?autoplay=1'"
+          <div ref="mediaFrame" class="media-frame" :class="{ 'scaled-player': playerScale > 1 }"
+            :style="{ '--player-scale': playerScale }">
+            <iframe v-if="youtubeEmbedUrl && playing" :src="youtubeEmbedUrl + '?autoplay=1&playsinline=1'"
               :title="project.title + ' video demo'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen>
             </iframe>
             <img v-else-if="project.image && project.image !== failedImage"
@@ -102,7 +136,7 @@ onMounted(() => {
               :alt="project.title + ' preview'" fetchpriority="high" />
             <img v-else-if="project.preview" :src="project.preview" :alt="project.title" />
             <p v-else-if="!youtubeEmbedUrl">{{ t("No preview available.", "គ្មានរូបភាព។") }}</p>
-            <button v-if="youtubeEmbedUrl && !playing" class="play" @click="playing = true">
+            <button v-if="youtubeEmbedUrl && !playing" type="button" class="play" @click="playDemo">
               <span><i class="bi bi-play-fill"></i> {{ t("Play demo", "មើលវីដេអូ") }}</span>
             </button>
           </div>
@@ -179,8 +213,30 @@ onMounted(() => {
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
-.media-frame img, iframe { position: absolute; width: 100%; height: 100%; object-fit: contain; border: 0; }
-button.play {
+.media-frame img, .media-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.media-frame img { object-fit: contain; }
+/* Clip the player itself. Clipping its parent cuts off the remote frame in Device Mode. */
+.scaled-player {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  z-index: 51;
+}
+.scaled-player iframe {
+  width: calc(100% * var(--player-scale));
+  height: calc(100% * var(--player-scale));
+  clip-path: inset(0 calc(100% - 100% / var(--player-scale)) calc(100% - 100% / var(--player-scale)) 0);
+}
+:global(html:has(.scaled-player)) { overflow-x: clip; touch-action: pan-y pinch-zoom; }
+.play {
   position: absolute;
   inset: 0;
   background: transparent;
